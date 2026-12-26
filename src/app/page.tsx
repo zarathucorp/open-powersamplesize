@@ -1,72 +1,55 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LandingPagePlot } from "@/components/calculator/LandingPagePlot";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PowerPictogram } from "@/components/layout/pictogram";
+
+const topics = [
+  {
+    title: "Power and Sample Size",
+    body: "Learn the fundamentals of statistical power and sample size, crucial for research design. The formulas our calculators use come from a wide range of scientific disciplines—including clinical trials, epidemiology, psychology, and more—to ensure reliable and efficient study results.",
+    link: "Learn More",
+    href: "/docs/introduction",
+  },
+  {
+    title: "Built with R & JStat",
+    body: "Our calculations are based on trusted R code and the jStat library, and we validate our output against published results. For full transparency, our code is open-source, with mathematical formulas and R code provided for each calculator.",
+    link: "See References",
+    href: "/docs/references",
+  },
+  {
+    title: "Beyond Data, Creating Worlds.",
+    body: "Zarathu goes beyond data analysis, partnering with researchers to create a more beautiful world. We provide custom data analysis applications, comprehensive research consulting from study design to publication, and R education, treating research as an art and researchers as fellow artists.",
+    link: "About Zarathu",
+    href: "https://www.zarathu.com/about",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center py-16">
-
-          <div className="flex justify-center mb-8">
-            <LandingPagePlot />
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-            Welcome to Open Power Samplesize
-          </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
+    <div className="grid w-full max-w-[100rem] gap-6 p-4 md:p-6">
+      <div className="flex items-center gap-4">
+        <PowerPictogram className="w-18" />
+        <div>
+          <h1 className="text-2xl leading-[1.3] font-bold">Welcome to Open Power Samplesize</h1>
+          <p className="text-muted-foreground">
             Your open-source tool for statistical power and sample size calculations.
           </p>
         </div>
-
-        <div className="text-center mb-16">
-          <Button asChild size="lg">
-            <Link href="/calculator/test-1-mean/2-sided-equality"><strong>Get Started</strong></Link>
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <Card className="flex flex-col">
-            <CardHeader>
-              <CardTitle>Power and Sample Size</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col flex-grow justify-between">
-              <p className="text-muted-foreground">
-                Learn the fundamentals of statistical power and sample size, crucial for research design. The formulas our calculators use come from a wide range of scientific disciplines—including clinical trials, epidemiology, psychology, and more—to ensure reliable and efficient study results.
-              </p>
-              <Button asChild variant="outline" className="mt-4">
-                <Link href="/docs/introduction">Learn More</Link>
-              </Button>
-            </CardContent>
-          </Card>
-          <Card className="flex flex-col">
-            <CardHeader>
-              <CardTitle>Built with R & JStat</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col flex-grow justify-between">
-              <p className="text-muted-foreground">
-                Our calculations are based on trusted R code and the jStat library, and we validate our output against published results. For full transparency, our code is open-source, with mathematical formulas and R code provided for each calculator.
-              </p>
-              <Button asChild variant="outline" className="mt-4">
-                <Link href="/docs/references">See References</Link>
-              </Button>
-            </CardContent>
-          </Card>
-          <Card className="flex flex-col">
-            <CardHeader>
-              <CardTitle>Beyond Data, Creating Worlds.</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col flex-grow justify-between">
-              <p className="text-muted-foreground">
-                Zarathu goes beyond data analysis, partnering with researchers to create a more beautiful world. We provide custom data analysis applications, comprehensive research consulting from study design to publication, and R education, treating research as an art and researchers as fellow artists.
-              </p>
-              <Button asChild variant="outline" className="mt-4">
-                <Link href="https://www.zarathu.com/about">About Zarathu</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+      </div>
+      <Button asChild className="justify-self-start">
+        <Link href="/calculator/test-1-mean/2-sided-equality">Get Started</Link>
+      </Button>
+      <div className="max-w-[60rem] min-w-0">
+        <LandingPagePlot />
+      </div>
+      <div className="max-w-[60rem] border-t border-foreground">
+        {topics.map((topic) => (
+          <section key={topic.title} className="grid gap-x-6 gap-y-1 border-b py-4 md:grid-cols-[14rem_minmax(0,1fr)_7rem]">
+            <h2 className="text-lg font-bold">{topic.title}</h2>
+            <p>{topic.body}</p>
+            <Link href={topic.href} className="link justify-self-start whitespace-nowrap md:justify-self-end">{topic.link}</Link>
+          </section>
+        ))}
       </div>
     </div>
   );

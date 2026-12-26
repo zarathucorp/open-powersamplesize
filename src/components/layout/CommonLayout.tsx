@@ -1,60 +1,17 @@
-"use client";
+import { NavSelect, Sidebar } from "@/components/layout/sidebar";
 
-import { BreadcrumbNav } from "@/components/layout/breadcrumb-nav";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Button } from "@/components/ui/button";
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from "@/components/ui/sheet"
-import { Menu } from "lucide-react";
-import React, { useState } from "react";
-
-export default function CommonLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    const [open, setOpen] = useState(false);
-
-    return (
-        <div className="flex bg-background min-h-screen">
-            {/* Sidebar for desktop */}
-            <aside className="hidden md:block w-64 border-r">
-                <Sidebar />
-            </aside>
-
-            {/* Main Content */}
-            <div className="flex flex-col flex-1 min-w-0">
-                {/* Header */}
-                <header className="flex items-center border-b p-4">
-                    {/* Mobile Menu Button */}
-                    <div className="md:hidden mr-4">
-                        <Sheet open={open} onOpenChange={setOpen}>
-                            <SheetTrigger asChild>
-                                <Button variant="outline" size="icon">
-                                    <Menu className="h-6 w-6" />
-                                </Button>
-                            </SheetTrigger>
-                            <SheetTitle className="sr-only">
-                                Menu
-                            </SheetTitle>
-                            <SheetContent side="left" className="p-0 w-64">
-                                <Sidebar onLinkClick={() => setOpen(false)} />
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-                    {/* Breadcrumbs for all screen sizes */}
-                    <BreadcrumbNav />
-                </header>
-
-                {/* Page Content */}
-                <main className="flex-1 p-6">{children}</main>
-            </div>
+export default function CommonLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:content-stretch">
+      <nav aria-label="Menu" className="border-b px-4 py-3 lg:border-r lg:border-b-0 lg:px-0 lg:py-6">
+        <div className="lg:hidden">
+          <NavSelect />
         </div>
-    );
+        <div className="hidden lg:block">
+          <Sidebar />
+        </div>
+      </nav>
+      <div className="@container max-w-[100rem] min-w-0 p-4 lg:p-6">{children}</div>
+    </div>
+  );
 }

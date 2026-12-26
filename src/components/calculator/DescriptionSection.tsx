@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css';
 import { InlineMath } from 'react-katex';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vs } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { ReferenceList } from '@/components/ui/reference-list';
 
 type DescriptionSectionProps = {
   title: string;
@@ -62,31 +63,27 @@ export function DescriptionSection({ title, summary, formulas, rCode, references
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold mb-8">{title}</h1>
-        <div className="">
+        <h2 className="mb-3 text-lg font-bold">{title}</h2>
+        <div className="max-w-[60rem]">
           {renderContentWithCenteredMath(summary)}
         </div>
       </div>
       <hr />
       <div>
-        <h2 className="text-xl font-semibold mb-4">Formulas</h2>
-        <div className="p-4 border rounded-md">
+        <h2 className="mb-3 text-lg font-bold">Formulas</h2>
+        <div className="max-w-[60rem] overflow-x-auto rounded-md border p-4">
           {renderContentWithCenteredMath(formulas)}
         </div>
       </div>
       <div>
-        <h2 className="text-xl font-semibold mb-4">R Code</h2>
-        <SyntaxHighlighter language="r" showLineNumbers={true} style={vs} customStyle={{ fontSize: '1rem' }}>
+        <h2 className="mb-3 text-lg font-bold">R Code</h2>
+        <SyntaxHighlighter language="r" showLineNumbers={true} style={vs} customStyle={{ margin: 0, maxWidth: '60rem', padding: '1rem', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--card)', fontSize: '0.875rem' }}>
           {rCode}
         </SyntaxHighlighter>
       </div>
       <div>
-        <h2 className="text-xl font-semibold mb-4">References</h2>
-          {references.map((ref, index) => (
-        <div className="p-4 border-l-4 rounded-md bg-muted space-y-2 mb-4" key={index}>
-            <p key={index} className="italic">{ref}</p>
-        </div>
-          ))}
+        <h2 className="mb-3 text-lg font-bold">References</h2>
+        <ReferenceList references={references} />
       </div>
     </div>
   );

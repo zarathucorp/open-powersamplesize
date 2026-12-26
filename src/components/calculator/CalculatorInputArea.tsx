@@ -25,6 +25,11 @@ type CalculatorInputAreaProps = {
   solveForOptions?: { value: string; label: string }[];
 };
 
+const defaultSolveForOptions = [
+  { value: 'sampleSize', label: 'Sample Size' },
+  { value: 'power', label: 'Power' },
+];
+
 export function CalculatorInputArea({ 
   params, 
   onParamsChange, 
@@ -33,7 +38,7 @@ export function CalculatorInputArea({
   onCalculate, 
   errors, 
   inputFields,
-  solveForOptions
+  solveForOptions = defaultSolveForOptions
 }: CalculatorInputAreaProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -76,40 +81,21 @@ export function CalculatorInputArea({
   return (
     <div className="space-y-4">
       <div>
-        <Label>Solve for</Label>
-        <RadioGroup value={solveFor} onValueChange={onSolveForChange} className="grid grid-cols-2 gap-4">
-          {solveForOptions ? (
-            solveForOptions.map(option => (
-              <div key={option.value}>
-                <RadioGroupItem value={option.value} id={option.value} className="peer sr-only" />
-                <Label htmlFor={option.value} className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                  {option.label}
-                </Label>
-              </div>
-            ))
-          ) : (
-            <>
-              <div>
-                <RadioGroupItem value="sampleSize" id="sampleSize" className="peer sr-only" />
-                <Label htmlFor="sampleSize" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                  Sample Size
-                </Label>
-              </div>
-              <div>
-                <RadioGroupItem value="power" id="power" className="peer sr-only" />
-                <Label htmlFor="power" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                  Power
-                </Label>
-              </div>
-            </>
-          )}
+        <Label id="solve-for">Solve for</Label>
+        <RadioGroup value={solveFor} onValueChange={onSolveForChange} aria-labelledby="solve-for" className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+          {solveForOptions.map(option => (
+            <div key={option.value} className="flex items-center gap-2">
+              <RadioGroupItem value={option.value} id={option.value} />
+              <Label htmlFor={option.value} className="cursor-pointer text-base font-normal">{option.label}</Label>
+            </div>
+          ))}
         </RadioGroup>
       </div>
       {inputFields.map(field => {
         const isDisabled = (solveFor === 'power' && field.solve === 'power') || (solveFor !== 'power' && field.solve === 'sampleSize');
         const isAlphaField = field.name === 'alpha'
         return (
-          <div key={field.name}>
+          <div key={field.name} className="space-y-1">
             <Label htmlFor={field.name}>{renderLabel(field.label)}</Label>
             <div
               onClick={() => {
@@ -126,18 +112,18 @@ export function CalculatorInputArea({
                 value={params[field.name] ?? ''}
                 onChange={handleChange}
                 disabled={isDisabled}
-                className={isDisabled ? "font-bold bg-[#e2e1f5] disabled:opacity-75 pointer-events-none" : ""}
+                className={isDisabled ? "pointer-events-none border-primary bg-accent font-bold text-accent-foreground disabled:opacity-100" : ""}
                 {...(isAlphaField && { step: "0.01", min: "0", max: "1" })}
               />
             </div>
-            {errors[field.name] && <p className="text-red-500 text-sm mt-1">{errors[field.name]}</p>}
+            {errors[field.name] && <p className="mt-1 border-l-3 border-destructive px-3 text-sm text-destructive">{errors[field.name]}</p>}
           {/* after alpha field, add a divider */}
-          {isAlphaField && <hr className="my-4" />}
+          {isAlphaField && <hr className="mt-4" />}
           </div>
         );
       })}
 
-      <Button onClick={onCalculate} className="w-full cursor-pointer">
+      <Button onClick={onCalculate} className="w-full">
         Calculate
       </Button>
     </div>
