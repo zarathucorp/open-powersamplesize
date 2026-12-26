@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/components/lang-provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,8 @@ export function CalculatorInputArea({
   inputFields,
   solveForOptions = defaultSolveForOptions
 }: CalculatorInputAreaProps) {
+  const { t } = useLang();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     const field = inputFields.find(f => f.name === id);
@@ -81,12 +84,12 @@ export function CalculatorInputArea({
   return (
     <div className="space-y-4">
       <div>
-        <Label id="solve-for">Solve for</Label>
+        <Label id="solve-for">{t("Solve for")}</Label>
         <RadioGroup value={solveFor} onValueChange={onSolveForChange} aria-labelledby="solve-for" className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           {solveForOptions.map(option => (
             <div key={option.value} className="flex items-center gap-2">
               <RadioGroupItem value={option.value} id={option.value} />
-              <Label htmlFor={option.value} className="cursor-pointer text-base font-normal">{option.label}</Label>
+              <Label htmlFor={option.value} className="cursor-pointer text-base font-normal">{t(option.label)}</Label>
             </div>
           ))}
         </RadioGroup>
@@ -94,9 +97,10 @@ export function CalculatorInputArea({
       {inputFields.map(field => {
         const isDisabled = (solveFor === 'power' && field.solve === 'power') || (solveFor !== 'power' && field.solve === 'sampleSize');
         const isAlphaField = field.name === 'alpha'
+        const error = errors[field.name];
         return (
           <div key={field.name} className="space-y-1">
-            <Label htmlFor={field.name}>{renderLabel(field.label)}</Label>
+            <Label htmlFor={field.name}>{renderLabel(t(field.label))}</Label>
             <div
               onClick={() => {
                 if (isDisabled) {
@@ -104,7 +108,7 @@ export function CalculatorInputArea({
                 }
               }}
               className={isDisabled ? "cursor-pointer" : ""}
-              title={isDisabled ? "Click to copy" : ""}
+              title={isDisabled ? t("Click to copy") : ""}
             >
               <Input
                 id={field.name}
@@ -116,7 +120,7 @@ export function CalculatorInputArea({
                 {...(isAlphaField && { step: "0.01", min: "0", max: "1" })}
               />
             </div>
-            {errors[field.name] && <p className="mt-1 border-l-3 border-destructive px-3 text-sm text-destructive">{errors[field.name]}</p>}
+            {error && <p className="mt-1 border-l-3 border-destructive px-3 text-sm text-destructive">{t(error)}</p>}
           {/* after alpha field, add a divider */}
           {isAlphaField && <hr className="mt-4" />}
           </div>
@@ -124,7 +128,7 @@ export function CalculatorInputArea({
       })}
 
       <Button onClick={onCalculate} className="w-full">
-        Calculate
+        {t("Calculate")}
       </Button>
     </div>
   );

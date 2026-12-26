@@ -4,20 +4,14 @@ import 'katex/dist/katex.min.css';
 import { InlineMath } from 'react-katex';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vs } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { useLang } from '@/components/lang-provider';
 import { ReferenceList } from '@/components/ui/reference-list';
-
-type DescriptionSectionProps = {
-  title: string;
-  summary: string;
-  formulas: string;
-  rCode: string;
-  references: string[];
-};
+import type { Description } from '@/lib/description';
 
 const renderContentWithCenteredMath = (text: string) => {
-  // Split the text by math delimiters ($...$), preserving the delimiters.
+  // Split the text by math delimiters ($...$ or $$...$$), preserving the delimiters.
   // The 's' flag allows '.' to match newline characters, for multi-line math.
-  const parts = text.split(/(\$.*?\$)/s);
+  const parts = text.split(/(\$\$.*?\$\$|\$.*?\$)/s);
 
   return (
     <>
@@ -25,7 +19,7 @@ const renderContentWithCenteredMath = (text: string) => {
         if (!part) return null;
 
         if (part.startsWith('$') && part.endsWith('$')) {
-          const math = part.substring(1, part.length - 1);
+          const math = part.replace(/^\$+|\$+$/g, '');
 
           // Heuristic to determine if the math should be a block element (centered).
           // A block if:
@@ -59,30 +53,32 @@ const renderContentWithCenteredMath = (text: string) => {
   );
 };
 
-export function DescriptionSection({ title, summary, formulas, rCode, references }: DescriptionSectionProps) {
+export function DescriptionSection({ title, summary, formulas, rCode, references }: Description) {
+  const { t } = useLang();
+
   return (
     <div className="space-y-6">
       <div>
         <h2 className="mb-3 text-lg font-bold">{title}</h2>
-        <div className="max-w-[60rem]">
+        <div className="max-w-[60rem] overflow-x-auto">
           {renderContentWithCenteredMath(summary)}
         </div>
       </div>
       <hr />
       <div>
-        <h2 className="mb-3 text-lg font-bold">Formulas</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("Formulas")}</h2>
         <div className="max-w-[60rem] overflow-x-auto rounded-md border p-4">
           {renderContentWithCenteredMath(formulas)}
         </div>
       </div>
       <div>
-        <h2 className="mb-3 text-lg font-bold">R Code</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("R Code")}</h2>
         <SyntaxHighlighter language="r" showLineNumbers={true} style={vs} customStyle={{ margin: 0, maxWidth: '60rem', padding: '1rem', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--card)', fontSize: '0.875rem' }}>
           {rCode}
         </SyntaxHighlighter>
       </div>
       <div>
-        <h2 className="mb-3 text-lg font-bold">References</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("References")}</h2>
         <ReferenceList references={references} />
       </div>
     </div>

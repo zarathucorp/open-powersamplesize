@@ -99,3 +99,23 @@ export const navSections: { title: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+export const firstCalculator = "/calculator/test-1-mean/2-sided-equality";
+
+export function findNavItem(path: string) {
+  for (const section of navSections) {
+    const item = section.items.find((i) => i.href === path);
+    if (item) return { section, item };
+  }
+}
+
+/** 언어가 없던 예전 주소와 새 화면의 짝. /calculator/odds-ratio처럼 중간까지만 적은 주소는 그 아래 첫 화면으로 간다. */
+export function redirectTargets(root: string): Record<string, string> {
+  const targets: Record<string, string> = {};
+  for (const { href } of navSections.flatMap((section) => section.items)) {
+    if (!href.startsWith(`${root}/`)) continue;
+    const parts = href.split("/");
+    for (let end = 2; end <= parts.length; end++) targets[parts.slice(0, end).join("/")] ??= href;
+  }
+  return targets;
+}

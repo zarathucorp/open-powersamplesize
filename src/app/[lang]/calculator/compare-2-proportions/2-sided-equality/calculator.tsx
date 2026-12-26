@@ -1,0 +1,251 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { jStat } from "jstat";
+import { CalculatorInputArea } from "@/components/calculator/CalculatorInputArea";
+import { PlotSection } from "@/components/calculator/PlotSection";
+import { plotColors } from "@/lib/plot-colors";
+import { useLang } from "@/components/lang-provider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+type CalcParams = {
+    alpha: number;
+    power: string | null;
+    sampleSize: number | null;
+    pA: number;
+    pB: number;
+    kappa: number;
+};
+
+type PlotDataPoint = {
+    [key: string]: number | null;
+};
+
+type ValidationErrors = {
+    power?: string;
+    pA?: string;
+    pB?: string;
+    kappa?: string;
+    alpha?: string;
+};
+
+const calculateSampleSize = (power: number, pA: number, pB: number, kappa: number, alpha: number): number | null => {
+    if (pA <= 0 || pA >= 1 || pB <= 0 || pB >= 1 || pA === pB || kappa <= 0 || power <= 0 || power >= 1 || alpha <= 0 || alpha >= 1) return null;
+    const z_alpha_half = jStat.normal.inv(1 - alpha / 2, 0, 1);
+    const z_beta = jStat.normal.inv(power, 0, 1);
+    const term1 = (pA * (1 - pA) / kappa) + (pB * (1 - pB));
+    const term2 = Math.pow((z_alpha_half + z_beta) / (pA - pB), 2);
+    const nB = term1 * term2;
+    return Math.ceil(nB);
+};
+
+const calculatePower = (nB: number, pA: number, pB: number, kappa: number, alpha: number): number | null => {
+    if (nB <= 0 || pA <= 0 || pA >= 1 || pB <= 0 || pB >= 1 || kappa <= 0 || alpha <= 0 || alpha >= 1) return null;
+    const nA = kappa * nB;
+    const z_alpha_half = jStat.normal.inv(1 - alpha / 2, 0, 1);
+    const z_num = pA - pB;
+    const z_den = Math.sqrt((pA * (1 - pA) / nA) + (pB * (1 - pB) / nB));
+    if (z_den === 0) return null;
+    const z = z_num / z_den;
+    const power = jStat.normal.cdf(z - z_alpha_half, 0, 1) + jStat.normal.cdf(-z - z_alpha_half, 0, 1);
+    return power;
+};
+
+export default function Compare2Proportions2SidedEquality({ children }: { children: React.ReactNode }) {
+    const { t } = useLang();
+    const [solveFor, setSolveFor] = useState<string>("sampleSize");
+    const [params, setParams] = useState<CalcParams>({
+        power: "0.8000",
+        sampleSize: 70,
+        alpha: 0.05,
+        pA: 0.65,
+        pB: 0.85,
+        kappa: 1,
+    });
+    const [plotData, setPlotData] = useState<PlotDataPoint[]>([]);
+    const [xAxisVar, setXAxisVar] = useState<string>("pA");
+    const [xAxisMin, setXAxisMin] = useState<number>(0);
+    const [xAxisMax, setXAxisMax] = useState<number>(0);
+    const [yAxisVars, setYAxisVars] = useState<string[]>([]);
+    const [lineColors, setLineColors] = useState<{ [key: string]: string }>({});
+    const [errors, setErrors] = useState<ValidationErrors>({});
+
+    const validate = () => {
+        const newErrors: ValidationErrors = {};
+        const powerValue = params.power ? parseFloat(params.power) : null;
+        if (powerValue !== null && (powerValue <= 0 || powerValue >= 1)) {
+            newErrors.power = "Power must be between 0 and 1.";
+        }
+        if (params.pA <= 0 || params.pA >= 1) {
+            newErrors.pA = "Proportion must be between 0 and 1.";
+        }
+        if (params.pB <= 0 || params.pB >= 1) {
+            newErrors.pB = "Proportion must be between 0 and 1.";
+        }
+        if (params.pA === params.pB) {
+            newErrors.pA = "Proportions cannot be equal.";
+            newErrors.pB = "Proportions cannot be equal.";
+        }
+        if (params.kappa <= 0) {
+            newErrors.kappa = "Ratio must be greater than 0.";
+        }
+        if (params.alpha <= 0 || params.alpha >= 1) {
+            newErrors.alpha = "Alpha must be between 0 and 1.";
+        }
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const updatePlotData = useCallback(() => {
+        const { alpha, pA, pB, kappa } = params;
+        const data = [];
+
+        const powerValue = params.power ? parseFloat(params.power) : null;
+        const powerScenarios: { name: string, value: number }[] = [];
+        const newColors: { [key: string]: string } = {};
+
+        if (powerValue && powerValue > 0 && powerValue < 1) {
+            const powerName = `${(powerValue * 100).toFixed(2)}%`;
+            powerScenarios.push({ name: powerName, value: powerValue });
+        }
+
+        [0.8, 0.9, 0.95].forEach(val => {
+            if (powerScenarios.length < 3 && !powerScenarios.some(s => s.value === val)) {
+                powerScenarios.push({ name: `${(val * 100).toFixed(2)}%`, value: val });
+            }
+        });
+
+        powerScenarios.forEach((scenario, i) => {
+            newColors[scenario.name] = plotColors[i % plotColors.length];
+        });
+
+        setYAxisVars(powerScenarios.map(s => s.name));
+        setLineColors(newColors);
+
+        for (let i = 0; i < 100; i++) {
+            const x = xAxisMin + (xAxisMax - xAxisMin) * (i / 99);
+            const point: PlotDataPoint = { [xAxisVar]: x };
+            
+            powerScenarios.forEach(scenario => {
+                let currentPA = pA, currentPB = pB, currentKappa = kappa;
+
+                if (xAxisVar === 'pA') currentPA = x;
+                else if (xAxisVar === 'pB') currentPB = x;
+                else if (xAxisVar === 'kappa') currentKappa = x;
+
+                const sampleSize = calculateSampleSize(scenario.value, currentPA, currentPB, currentKappa, alpha);
+                point[scenario.name] = sampleSize && sampleSize > 0 ? sampleSize : null;
+            });
+            data.push(point);
+        }
+        setPlotData(data);
+    }, [params, xAxisMin, xAxisMax, xAxisVar]);
+
+    const handleCalculate = () => {
+        if (!validate()) {
+            setParams(p => ({ ...p, sampleSize: null, power: solveFor === 'power' ? null : p.power }));
+            return;
+        }
+
+        const { alpha, power, sampleSize, pA, pB, kappa } = params;
+        
+        if (solveFor === 'power') {
+            if (sampleSize && sampleSize > 0) {
+                const calculatedPower = calculatePower(sampleSize, pA, pB, kappa, alpha);
+                if (calculatedPower) {
+                    setParams(p => ({ ...p, power: calculatedPower.toFixed(4) }));
+                }
+            } else {
+                setParams(p => ({...p, power: null}));
+            }
+        } else { // solveFor === 'sampleSize'
+            const powerValue = power ? parseFloat(power) : null;
+            if (powerValue && powerValue > 0 && powerValue < 1) {
+                const calculatedSize = calculateSampleSize(powerValue, pA, pB, kappa, alpha);
+                if (calculatedSize) {
+                    setParams(p => ({ ...p, sampleSize: calculatedSize }));
+                }
+            } else {
+                setParams(p => ({...p, sampleSize: null}));
+            }
+        }
+        updatePlotData();
+    };
+
+    useEffect(() => {
+        updatePlotData();
+    }, [updatePlotData]);
+
+    useEffect(() => {
+        const { pA, pB, kappa } = params;
+        if (xAxisVar === 'pA') {
+            setXAxisMin(Math.max(0.01, pA * 0.5));
+            setXAxisMax(Math.min(0.99, pA * 1.5));
+        } else if (xAxisVar === 'pB') {
+            setXAxisMin(Math.max(0.01, pB * 0.5));
+            setXAxisMax(Math.min(0.99, pB * 1.5));
+        } else if (xAxisVar === 'kappa') {
+            setXAxisMin(Math.max(0.1, kappa * 0.5));
+            setXAxisMax(kappa * 1.5);
+        }
+    }, [xAxisVar, params]);
+
+    const handleParamsChange = (newParams: { [key: string]: string | number | null }) => {
+        setParams(prevParams => ({ ...prevParams, ...newParams }));
+    };
+
+    const inputFields = [
+        { name: 'power', label: 'Power (1-β)', type: 'text' as const, solve: 'power' as const },
+        { name: 'sampleSize', label: 'Sample Size (n_B)', type: 'number' as const, solve: 'sampleSize' as const },
+        { name: 'alpha', label: 'Type I error rate (α)', type: 'number' as const, step: 0.01 },
+        { name: 'pA', label: 'Group A Proportion (p_A)', type: 'number' as const, step: 0.01 },
+        { name: 'pB', label: 'Group B Proportion (p_B)', type: 'number' as const, step: 0.01 },
+        { name: 'kappa', label: 'Sampling Ratio (κ = n_A/n_B)', type: 'number' as const, step: 0.1 },
+    ];
+
+    const xAxisOptions = inputFields
+        .filter(field => !['alpha', 'power', 'sampleSize'].includes(field.name))
+        .map(field => ({ value: field.name, label: field.label }));
+
+    return (
+        <div className="space-y-8">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @3xl:grid-cols-[20rem_minmax(0,1fr)]">
+                <div>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t("Inputs")}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CalculatorInputArea
+                                params={params}
+                                onParamsChange={handleParamsChange}
+                                solveFor={solveFor}
+                                onSolveForChange={setSolveFor}
+                                onCalculate={handleCalculate}
+                                errors={errors}
+                                inputFields={inputFields}
+                            />
+                        </CardContent>
+                    </Card>
+                </div>
+                <PlotSection
+                    plotData={plotData}
+                    xAxisVar={xAxisVar}
+                    onXAxisVarChange={setXAxisVar}
+                    xAxisMin={xAxisMin}
+                    onXAxisMinChange={setXAxisMin}
+                    xAxisMax={xAxisMax}
+                    onXAxisMaxChange={setXAxisMax}
+                    yAxisLabel="Sample Size (n_B)"
+                    yAxisVars={yAxisVars}
+                    lineColors={lineColors}
+                    xAxisOptions={xAxisOptions}
+                />
+            </div>
+
+            <div>
+                {children}
+            </div>
+        </div>
+    );
+}
