@@ -8,6 +8,19 @@ import "@/styles/globals.css";
 export const metadata: Metadata = {
   title: "Open PowerSampleSize",
   description: "An open-source power and sample size calculator.",
+  openGraph: {
+    type: "website",
+    siteName: "openstat",
+    locale: "en_US",
+    images: [
+      {
+        url: "https://power-samplesize.tools.zarathu.com/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Open PowerSampleSize",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
