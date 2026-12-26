@@ -37,15 +37,17 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm install
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Build
         run: npm run build
         env:
           NODE_ENV: production
           NEXT_PUBLIC_GA_ID: ${{ secrets.GA_ID }}
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
