@@ -22,7 +22,7 @@ This tool supports a wide range of scenarios, including tests for means, proport
 
 ## Introduction
 
-Announcing the launch of  [Open Power Samplesize](https://zarathucorp.github.io/open-powersamplsize/), a new tool designed to replace the now-discontinued `powersandsamplesize.com`.
+Announcing the launch of  [Open Power Samplesize](https://power-samplesize.tools.zarathu.com/), a new tool designed to replace the now-discontinued `powersandsamplesize.com`.
 
 For the many researchers who relied on `powersandsamplesize.com`, `Open Power Samplesize` restores the essential power and sample size calculation features. A key enhancement is the newly added support for **non-inferiority testing**.
 
@@ -64,7 +64,7 @@ Alternatively, you can run the application using Docker:
 This project is automatically deployed to GitHub Pages whenever a push is made to the `main` branch. The deployment workflow is defined in `.github/workflows/deploy.yml`.
 
 The site is currently available at:
-`https://<your-github-username>.github.io/open-powersamplesize/`
+`https://power-samplesize.tools.zarathu.com/`
 
 ### Using a Custom Domain
 
@@ -78,18 +78,5 @@ To use a custom domain for the deployed site, follow these steps:
     *   Go to your domain registrar's website (e.g., GoDaddy, Namecheap).
     *   Create a `CNAME` or `A` record to point your domain to GitHub as instructed on the GitHub Pages settings page.
 
-3.  **Modify Next.js Configuration**:
-    *   When using a custom domain, the `basePath` is no longer needed. Modify your `next.config.ts` file as follows:
-
-    ```typescript
-    import type { NextConfig } from "next";
-
-    const nextConfig: NextConfig = {
-      output: "export",
-    };
-
-    export default nextConfig;
-    ```
-
-4.  **Deploy Changes**:
-    *   Commit and push the modified `next.config.ts` file to the `main` branch. GitHub Actions will automatically rebuild and deploy the site with the new settings.
+3.  **Deploy Changes**:
+    *   Run the **Deploy static content to Pages** workflow again from the **Actions** tab. The workflow reads the site address from the Pages settings, so you do not need to change `next.config.ts`.

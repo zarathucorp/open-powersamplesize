@@ -20,7 +20,7 @@
 
 ## 소개
 
- 연구자들에게 사랑 받던 샘플 수 계산웹 `powersandsamplesize.com` 이 서비스 중단되어, 해당 웹의 기능을 재현한  [Open Power Samplesize](https://zarathucorp.github.io/open-powersamplsize/)를 만들었습니다.
+ 연구자들에게 사랑 받던 샘플 수 계산웹 `powersandsamplesize.com` 이 서비스 중단되어, 해당 웹의 기능을 재현한  [Open Power Samplesize](https://power-samplesize.tools.zarathu.com/)를 만들었습니다.
 
 `Open Power Samplesize` 에서 기존웹과 동일하게 Power 와 Sample size를 계산할 수 있으며, 
 **비열등성 검정을 지원하는 것이 가장 큰 특징입니다**.  소스코드는 오픈소스로 공개하여  [Zarathu GitHub](https://github.com/zarathucorp)에서 확인할 수 있습니다. R 이용자분들은  [Rashnu](https://zarathucorp.github.io/rashnu/)  패키지에서 동일한 모든 기능을 제공하니 참고 부탁드리고, Rashnu 는 생존분석 log-rank test 기반의 샘플 수 계산(비열등성 검정 포함) 도 제공합니다. 감사합니다.
@@ -59,7 +59,7 @@
 이 프로젝트는 `main` 브랜치에 푸시될 때마다 GitHub Pages에 자동으로 배포됩니다. 배포 워크플로우는 `.github/workflows/deploy.yml`에 정의되어 있습니다.
 
 현재 사이트는 다음 주소에서 확인할 수 있습니다:
-`https://<GitHub-사용자명>.github.io/open-powersamplesize/`
+`https://power-samplesize.tools.zarathu.com/`
 
 ### 사용자 정의 도메인 사용하기
 
@@ -73,18 +73,5 @@
     *   도메인 등록기관(예: GoDaddy, 가비아 등) 웹사이트로 이동합니다.
     *   GitHub Pages 설정 페이지의 안내에 따라 도메인이 GitHub를 가리키도록 `CNAME` 또는 `A` 레코드를 생성합니다.
 
-3.  **Next.js 설정 수정**:
-    *   사용자 정의 도메인을 사용하면 더 이상 `basePath`가 필요하지 않습니다. `next.config.ts` 파일을 다음과 같이 수정하세요.
-
-    ```typescript
-    import type { NextConfig } from "next";
-
-    const nextConfig: NextConfig = {
-      output: "export",
-    };
-
-    export default nextConfig;
-    ```
-
-4.  **변경사항 배포**:
-    *   수정된 `next.config.ts` 파일을 `main` 브랜치에 커밋하고 푸시합니다. GitHub Actions가 자동으로 새 설정으로 사이트를 다시 빌드하고 배포합니다.
+3.  **변경사항 배포**:
+    *   **Actions** 탭에서 **Deploy static content to Pages** 워크플로우를 다시 실행합니다. 워크플로우가 Pages 설정에서 사이트 주소를 읽으므로 `next.config.ts`는 고치지 않아도 됩니다.

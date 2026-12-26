@@ -20,7 +20,7 @@
 
 ## 紹介
 
-研究者の皆様にご愛用いただいていたサンプルサイズ計算ウェブサイト`powersandsamplesize.com`のサービス終了に伴い、その機能を再現した新しいツール [Open Power Samplesize](https://zarathucorp.github.io/open-powersamplsize/)を公開しました。
+研究者の皆様にご愛用いただいていたサンプルサイズ計算ウェブサイト`powersandsamplesize.com`のサービス終了に伴い、その機能を再現した新しいツール [Open Power Samplesize](https://power-samplesize.tools.zarathu.com/)を公開しました。
 
 `Open Power Samplesize`では、従来のウェブサイトと同様に検出力（Power）とサンプルサイズ（Sample size）の計算が可能です。**特に、非劣性試験（non-inferiority testing）のサポートが大きな特徴です**。
 
@@ -62,7 +62,7 @@
 このプロジェクトは、`main`ブランチにプッシュされるたびにGitHub Pagesに自動的にデプロイされます。デプロイワークフローは`.github/workflows/deploy.yml`に定義されています。
 
 現在のサイトは、次のアドレスで確認できます:
-`https://<GitHub-ユーザー名>.github.io/open-powersamplesize/`
+`https://power-samplesize.tools.zarathu.com/`
 
 ### カスタムドメインの使用
 
@@ -76,18 +76,5 @@
     *   ドメイン登録機関（例: GoDaddy、お名前.comなど）のウェブサイトに移動します。
     *   GitHub Pagesの設定ページの案内に従って、ドメインがGitHubを指すように`CNAME`または`A`レコードを作成します。
 
-3.  **Next.js設定の変更**:
-    *   カスタムドメインを使用する場合、`basePath`は不要になります。`next.config.ts`ファイルを次のように変更してください。
-
-    ```typescript
-    import type { NextConfig } from "next";
-
-    const nextConfig: NextConfig = {
-      output: "export",
-    };
-
-    export default nextConfig;
-    ```
-
-4.  **変更のデプロイ**:
-    *   変更した`next.config.ts`ファイルを`main`ブランチにコミットしてプッシュします。GitHub Actionsが自動的に新しい設定でサイトを再ビルドしてデプロイします。
+3.  **変更のデプロイ**:
+    *   **Actions**タブで**Deploy static content to Pages**ワークフローを再実行します。ワークフローがPagesの設定からサイトのアドレスを読み取るため、`next.config.ts`を変更する必要はありません。
