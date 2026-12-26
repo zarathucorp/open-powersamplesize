@@ -54,6 +54,9 @@
   --radius-sm: 4px;
   --radius-md: 4px;
   --font-sans: "IBM Plex Sans Variable", Arial, sans-serif;
+  --font-ko: "IBM Plex Sans Variable", Arial, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-zh: "IBM Plex Sans Variable", Arial, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-ja: "IBM Plex Sans Variable", Arial, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
   --font-weight-bold: 600;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.55;
@@ -68,8 +71,21 @@
   html {
     color-scheme: light;
   }
+  /* 언어 메뉴의 각 이름도 lang이 있어 어느 화면에서나 같은 글꼴로 보인다. */
+  [lang|="ko"] {
+    font-family: var(--font-ko);
+  }
+  [lang|="zh"] {
+    font-family: var(--font-zh);
+  }
+  [lang|="ja"] {
+    font-family: var(--font-ja);
+  }
   body {
     @apply bg-background text-foreground text-base;
+  }
+  body:lang(ko) {
+    word-break: keep-all;
   }
   strong {
     @apply font-bold;

@@ -1,0 +1,271 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { jStat } from "jstat";
+import { CalculatorInputArea } from "@/components/calculator/CalculatorInputArea";
+import { PlotSection } from "@/components/calculator/PlotSection";
+import { plotColors } from "@/lib/plot-colors";
+import { useLang } from "@/components/lang-provider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+type CalcParams = {
+    alpha: number;
+    power: string | null;
+    sampleSizeA: number | null;
+    sampleSizeB: number | null;
+    meanA: number;
+    meanB: number;
+    stdDev: number;
+    kappa: number;
+};
+
+type PlotDataPoint = {
+    [key: string]: number | null;
+};
+
+type ValidationErrors = {
+    power?: string;
+};
+
+export default function Compare2Means2SidedEqualityPage({ children }: { children: React.ReactNode }) {
+    const { t } = useLang();
+    const [solveFor, setSolveFor] = useState<string>("sampleSizeB");
+    const [params, setParams] = useState<CalcParams>({
+        power: "0.8000",
+        sampleSizeA: 63,
+        sampleSizeB: 63,
+        alpha: 0.05,
+        meanA: 5,
+        meanB: 10,
+        stdDev: 10,
+        kappa: 1,
+    });
+    const [plotData, setPlotData] = useState<PlotDataPoint[]>([]);
+    const [xAxisVar, setXAxisVar] = useState<string>("meanA");
+    const [xAxisMin, setXAxisMin] = useState<number>(4);
+    const [xAxisMax, setXAxisMax] = useState<number>(6);
+    const [yAxisVars, setYAxisVars] = useState<string[]>([]);
+    const [lineColors, setLineColors] = useState<{ [key: string]: string }>({});
+    const [errors, setErrors] = useState<ValidationErrors>({});
+
+    useEffect(() => {
+        if (params.sampleSizeB && params.kappa > 0) {
+            const nA = Math.ceil(params.sampleSizeB * params.kappa);
+            if (params.sampleSizeA !== nA) {
+                setParams(p => ({ ...p, sampleSizeA: nA }));
+            }
+        } else {
+             setParams(p => ({ ...p, sampleSizeA: null }));
+        }
+    }, [params.sampleSizeB, params.kappa, params.sampleSizeA]);
+
+    useEffect(() => {
+        if (xAxisVar === 'meanA') {
+            setXAxisMin(4);
+            setXAxisMax(6);
+        } else if (xAxisVar === 'meanB') {
+            setXAxisMin(9);
+            setXAxisMax(11);
+        } else if (xAxisVar === 'stdDev') {
+            setXAxisMin(8);
+            setXAxisMax(12);
+        } else if (xAxisVar === 'kappa') {
+            setXAxisMin(0.5);
+            setXAxisMax(2);
+        }
+    }, [xAxisVar]);
+
+    const validate = () => {
+        const newErrors: ValidationErrors = {};
+        if (params.power) {
+            const powerValue = parseFloat(params.power);
+            if (powerValue <= 0 || powerValue >= 1) {
+                newErrors.power = "Power must be between 0 and 1.";
+            }
+        }
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    }
+
+    const updatePlotData = useCallback(() => {
+        const { alpha, power, meanA, meanB, stdDev, kappa } = params;
+        const data = [];
+        
+        const powerValue = power ? parseFloat(power) : null;
+        const powerScenarios: { name: string, value: number }[] = [];
+        const newColors: { [key: string]: string } = {};
+
+        if (powerValue && powerValue > 0 && powerValue < 1) {
+            const powerName = `${(powerValue * 100).toFixed(2)}%`;
+            powerScenarios.push({ name: powerName, value: powerValue });
+        }
+
+        [0.9, 0.7].forEach(val => {
+            if (powerScenarios.length < 3 && !powerScenarios.some(s => s.value === val)) {
+                powerScenarios.push({ name: `${(val * 100).toFixed(2)}%`, value: val });
+            }
+        });
+
+        powerScenarios.forEach((scenario, i) => {
+            newColors[scenario.name] = plotColors[i % plotColors.length];
+        });
+
+        setYAxisVars(powerScenarios.map(s => s.name));
+        setLineColors(newColors);
+
+        for (let i = 0; i < 100; i++) {
+            const x = xAxisMin + (xAxisMax - xAxisMin) * (i / 99);
+            const point: PlotDataPoint = { [xAxisVar]: x };
+            
+            powerScenarios.forEach(scenario => {
+                let nB: number | null = null;
+                const z_alpha_half = jStat.normal.inv(1 - alpha / 2, 0, 1);
+                const z_beta = jStat.normal.inv(scenario.value, 0, 1);
+
+                let currentMeanA = meanA, currentMeanB = meanB, currentStdDev = stdDev, currentKappa = kappa;
+
+                if (xAxisVar === 'meanA') currentMeanA = x;
+                else if (xAxisVar === 'meanB') currentMeanB = x;
+                else if (xAxisVar === 'stdDev') currentStdDev = x;
+                else if (xAxisVar === 'kappa') currentKappa = x;
+                
+                const currentEffectSize = currentMeanA - currentMeanB;
+                if (currentEffectSize === 0 || currentKappa <= 0 || currentStdDev <= 0) {
+                    point[scenario.name] = null;
+                    return;
+                }
+
+                nB = (1 + 1 / currentKappa) * Math.pow(currentStdDev * (z_alpha_half + z_beta) / currentEffectSize, 2);
+
+                if (nB !== null && nB > 0) {
+                    point[scenario.name] = Math.ceil(nB);
+                } else {
+                    point[scenario.name] = null;
+                }
+            });
+            data.push(point);
+        }
+        setPlotData(data);
+    }, [params, xAxisMin, xAxisMax, xAxisVar]);
+
+    const handleCalculate = () => {
+        if (!validate()) return;
+
+        const { alpha, power, sampleSizeB, meanA, meanB, stdDev, kappa } = params;
+        
+        if (solveFor === 'power') {
+            if (sampleSizeB && sampleSizeB > 0 && kappa > 0) {
+                const nB = sampleSizeB;
+                const nA = kappa * nB;
+                const z = (meanA - meanB) / (stdDev * Math.sqrt(1/nA + 1/nB));
+                const z_alpha_half = jStat.normal.inv(1 - alpha / 2, 0, 1);
+                
+                const calculatedPower = jStat.normal.cdf(z - z_alpha_half, 0, 1) + jStat.normal.cdf(-z - z_alpha_half, 0, 1);
+                
+                const formattedPower = calculatedPower.toFixed(4);
+                if (params.power !== formattedPower) {
+                    setParams(p => ({ ...p, power: formattedPower }));
+                }
+            } else {
+                setParams(p => ({...p, power: null}));
+            }
+        } else { // solveFor === 'sampleSizeB'
+            const powerValue = power ? parseFloat(power) : null;
+            if (powerValue && powerValue > 0 && powerValue < 1 && meanA !== meanB && kappa > 0 && stdDev > 0) {
+                const z_alpha_half = jStat.normal.inv(1 - alpha / 2, 0, 1);
+                const z_beta = jStat.normal.inv(powerValue, 0, 1);
+                
+                const nB = (1 + 1 / kappa) * Math.pow(stdDev * (z_alpha_half + z_beta) / (meanA - meanB), 2);
+                const nB_ceil = Math.ceil(nB);
+                
+                if (params.sampleSizeB !== nB_ceil) {
+                    setParams(p => ({ ...p, sampleSizeB: nB_ceil }));
+                }
+            } else {
+                setParams(p => ({...p, sampleSizeB: null}));
+            }
+        }
+        updatePlotData();
+    };
+
+    useEffect(() => {
+        updatePlotData();
+    }, [updatePlotData]);
+
+    const handleParamsChange = (newParams: { [key: string]: string | number | null }) => {
+        setParams(prevParams => ({ ...prevParams, ...newParams }));
+    };
+
+    const inputFields = [
+        { name: 'power', label: 'Power (1-β)', type: 'text' as const, solve: 'power' as const },
+        { name: 'sampleSizeB', label: 'Sample Size (n_B)', type: 'number' as const, solve: 'sampleSize' as const },
+        { name: 'alpha', label: 'Type I error rate (α)', type: 'number' as const },
+        { name: 'meanA', label: 'Group A mean (μ_A)', type: 'number' as const },
+        { name: 'meanB', label: 'Group B mean (μ_B)', type: 'number' as const },
+        { name: 'stdDev', label: 'Standard Deviation (σ)', type: 'number' as const },
+        { name: 'kappa', label: 'Sampling Ratio (κ=n_A/n_B)', type: 'number' as const },
+    ];
+
+    const xAxisOptions = inputFields
+        .filter(field => !['alpha', 'power', 'sampleSizeB'].includes(field.name))
+        .map(field => ({ value: field.name, label: field.label }));
+
+    return (
+        <div className="space-y-8">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @3xl:grid-cols-[20rem_minmax(0,1fr)]">
+                <div>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t("Inputs")}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CalculatorInputArea
+                                params={params}
+                                onParamsChange={handleParamsChange}
+                                solveFor={solveFor}
+                                onSolveForChange={setSolveFor}
+                                onCalculate={handleCalculate}
+                                errors={errors}
+                                inputFields={inputFields}
+                                solveForOptions={[
+                                    { value: 'sampleSizeB', label: 'Sample Size' },
+                                    { value: 'power', label: 'Power' }
+                                ]}
+                            />
+                             <div className="mt-4 space-y-1">
+                                <Label htmlFor="sampleSizeA">{t("Sample Size (Group A, n_A)")}</Label>
+                                <Input
+                                    id="sampleSizeA"
+                                    type="number"
+                                    value={params.sampleSizeA ?? ""}
+                                    readOnly
+                                    disabled
+                                    className="font-bold disabled:opacity-100"
+                                />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                <PlotSection
+                    plotData={plotData}
+                    xAxisVar={xAxisVar}
+                    onXAxisVarChange={setXAxisVar}
+                    xAxisMin={xAxisMin}
+                    onXAxisMinChange={setXAxisMin}
+                    xAxisMax={xAxisMax}
+                    onXAxisMaxChange={setXAxisMax}
+                    yAxisLabel="Sample Size (Group B, n_B)"
+                    yAxisVars={yAxisVars}
+                    lineColors={lineColors}
+                    xAxisOptions={xAxisOptions}
+                />
+            </div>
+
+            <div>
+                {children}
+            </div>
+        </div>
+    );
+}

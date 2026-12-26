@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
   Brush,
 } from "recharts";
+import { useLang } from "@/components/lang-provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,6 +76,7 @@ export function PlotSection({
   isInteractive = true,
   showControls = true,
 }: PlotSectionProps) {
+  const { t } = useLang();
 
   const yAxisFormatter = yAxisLabel?.toLowerCase().includes('power') ? formatPower : formatInteger;
 
@@ -115,7 +117,7 @@ export function PlotSection({
   return (
     <div className="min-w-0">
       <div className="mb-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm">
-        <p className="font-medium">{yAxisLabel}</p>
+        <p className="font-medium">{yAxisLabel && t(yAxisLabel)}</p>
         <ul className="flex flex-wrap gap-x-4">
           {yAxisVars.map((yVar) => (
             <li key={yVar} className="flex items-center gap-2">
@@ -184,20 +186,20 @@ export function PlotSection({
       {showControls && (
         <div className="mt-4 grid grid-cols-2 items-end gap-3 sm:grid-cols-[2fr_1fr_1fr]">
           <div className="col-span-2 space-y-1 sm:col-span-1">
-            <Label htmlFor="x-axis-var">X-Axis Variable</Label>
+            <Label htmlFor="x-axis-var">{t("X-Axis Variable")}</Label>
             <Select value={xAxisVar} onValueChange={onXAxisVarChange}>
               <SelectTrigger id="x-axis-var" className="w-full">
-                <SelectValue placeholder="Select X-axis variable" />
+                <SelectValue placeholder={t("Select X-axis variable")} />
               </SelectTrigger>
               <SelectContent>
                 {xAxisOptions.map(option => (
-                  <SelectItem key={option.value} value={option.value}>{renderLabel(option.label)}</SelectItem>
+                  <SelectItem key={option.value} value={option.value}>{renderLabel(t(option.label))}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="x-axis-min">Min</Label>
+            <Label htmlFor="x-axis-min">{t("Min")}</Label>
             <Input
               id="x-axis-min"
               type="number"
@@ -207,7 +209,7 @@ export function PlotSection({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="x-axis-max">Max</Label>
+            <Label htmlFor="x-axis-max">{t("Max")}</Label>
             <Input
               id="x-axis-max"
               type="number"

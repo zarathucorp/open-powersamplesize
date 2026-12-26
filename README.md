@@ -16,7 +16,7 @@
 
 *Open Power Samplesize* is a free, open-source web application designed to help researchers and students perform power and sample size calculations for various statistical tests. Our goal is to provide an intuitive and accessible tool for study design.
 
-This tool supports a wide range of scenarios, including tests for means, proportions, time-to-event data, and more. This project is built with [Next.js](https://nextjs.org).
+This tool supports a wide range of scenarios, including tests for means, proportions, time-to-event data, and more. The site is available in Korean, Simplified Chinese, English, and Japanese. This project is built with [Next.js](https://nextjs.org).
 
 [한글 README](./README.ko.md) | [日本語 README](./README.ja.md)
 
