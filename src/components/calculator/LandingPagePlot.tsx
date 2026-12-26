@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { jStat } from "jstat";
 import { PlotSection } from "@/components/calculator/PlotSection";
-import { Card, CardContent } from "@/components/ui/card";
+import { plotColors } from "@/lib/plot-colors";
 
 interface PlotPoint {
     [key: string]: number | null;
@@ -45,7 +45,6 @@ export function LandingPagePlot() {
 
             const powerValue = power ? parseFloat(power) : null;
             const powerScenarios: { name: string, value: number }[] = [];
-            const colors = ['#8884d8', '#82ca9d', '#ffc658'];
             const newColors: { [key: string]: string } = {};
 
             if (powerValue && powerValue > 0 && powerValue < 1) {
@@ -60,7 +59,7 @@ export function LandingPagePlot() {
             });
 
             powerScenarios.forEach((scenario, i) => {
-                newColors[scenario.name] = colors[i % colors.length];
+                newColors[scenario.name] = plotColors[i % plotColors.length];
             });
 
             setYAxisVars(powerScenarios.map(s => s.name));
@@ -95,23 +94,19 @@ export function LandingPagePlot() {
     ];
 
     return (
-        <Card className="w-full max-w-4xl">
-            <CardContent className="pt-2">
-                <PlotSection 
-                    plotData={plotData}
-                    xAxisVar={xAxisVar}
-                    onXAxisVarChange={() => {}}
-                    xAxisMin={xAxisMin}
-                    onXAxisMinChange={() => {}}
-                    xAxisMax={xAxisMax}
-                    onXAxisMaxChange={() => {}}
-                    yAxisLabel="Sample Size"
-                    yAxisVars={yAxisVars}
-                    lineColors={lineColors}
-                    xAxisOptions={xAxisOptions}
-                    showControls={false}
-                />
-            </CardContent>
-        </Card>
+        <PlotSection
+            plotData={plotData}
+            xAxisVar={xAxisVar}
+            onXAxisVarChange={() => {}}
+            xAxisMin={xAxisMin}
+            onXAxisMinChange={() => {}}
+            xAxisMax={xAxisMax}
+            onXAxisMaxChange={() => {}}
+            yAxisLabel="Sample Size"
+            yAxisVars={yAxisVars}
+            lineColors={lineColors}
+            xAxisOptions={xAxisOptions}
+            showControls={false}
+        />
     );
 }

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { jStat } from "jstat";
 import { CalculatorInputArea } from "@/components/calculator/CalculatorInputArea";
 import { PlotSection } from "@/components/calculator/PlotSection";
+import { plotColors } from "@/lib/plot-colors";
 import { DescriptionSection } from "@/components/calculator/DescriptionSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -96,7 +97,6 @@ export default function Compare2Means1SidedPage() {
 
         const powerValue = power ? parseFloat(power) : null;
         const powerScenarios: { name: string, value: number }[] = [];
-        const colors = ['#8884d8', '#82ca9d', '#ffc658'];
         const newColors: { [key: string]: string } = {};
 
         if (powerValue && powerValue > 0 && powerValue < 1) {
@@ -111,7 +111,7 @@ export default function Compare2Means1SidedPage() {
         });
 
         powerScenarios.forEach((scenario, i) => {
-            newColors[scenario.name] = colors[i % colors.length];
+            newColors[scenario.name] = plotColors[i % plotColors.length];
         });
 
         setYAxisVars(powerScenarios.map(s => s.name));
@@ -218,8 +218,8 @@ export default function Compare2Means1SidedPage() {
 
     return (
         <div className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @3xl:grid-cols-[20rem_minmax(0,1fr)]">
+                <div>
                     <Card>
                         <CardHeader>
                             <CardTitle>Inputs</CardTitle>
@@ -247,25 +247,19 @@ export default function Compare2Means1SidedPage() {
                         </CardContent>
                     </Card>
                 </div>
-                <div className="lg:col-span-2">
-                     <Card>
-                        <CardContent className="pt-6">
-                            <PlotSection 
-                                plotData={plotData}
-                                xAxisVar={xAxisVar}
-                                onXAxisVarChange={setXAxisVar}
-                                xAxisMin={xAxisMin}
-                                onXAxisMinChange={setXAxisMin}
-                                xAxisMax={xAxisMax}
-                                onXAxisMaxChange={setXAxisMax}
-                                yAxisLabel="Total Sample Size (N)"
-                                yAxisVars={yAxisVars}
-                                lineColors={lineColors}
-                                xAxisOptions={xAxisOptions}
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
+                <PlotSection
+                    plotData={plotData}
+                    xAxisVar={xAxisVar}
+                    onXAxisVarChange={setXAxisVar}
+                    xAxisMin={xAxisMin}
+                    onXAxisMinChange={setXAxisMin}
+                    xAxisMax={xAxisMax}
+                    onXAxisMaxChange={setXAxisMax}
+                    yAxisLabel="Total Sample Size (N)"
+                    yAxisVars={yAxisVars}
+                    lineColors={lineColors}
+                    xAxisOptions={xAxisOptions}
+                />
             </div>
 
             <div>

@@ -8,7 +8,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
   Brush,
 } from "recharts";
@@ -38,6 +37,8 @@ const formatPower = (value: number | string) => {
   }
   return value;
 }
+
+const axisStyle = { stroke: "var(--input)", tick: { fill: "var(--muted-foreground)", fontSize: 13 } };
 
 interface PlotPoint {
   [key: string]: number | null;
@@ -77,23 +78,6 @@ export function PlotSection({
 
   const yAxisFormatter = yAxisLabel?.toLowerCase().includes('power') ? formatPower : formatInteger;
 
-  const renderLegend = () => {
-    return (
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', justifyContent: 'center' }}>
-        {
-          yAxisVars.map((yVar, index) => (
-            <li key={`item-${index}`} style={{ marginRight: 10, color: lineColors[yVar], display: 'flex', alignItems: 'center' }}>
-              <svg width="14" height="14" style={{ marginRight: 5 }}>
-                <rect width="14" height="14" fill={lineColors[yVar]} />
-              </svg>
-              {yVar}
-            </li>
-          ))
-        }
-      </ul>
-    );
-  };
-
   const renderLabel = (label: string) => {
     const parts = label.split(/(\(.*?\))/);
     return parts.map((part, index) => {
@@ -129,18 +113,24 @@ export function PlotSection({
   }, [plotData, xAxisVar, xAxisMin, xAxisMax]);
 
   return (
-    <div>
+    <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm">
+        <p className="font-medium">{yAxisLabel}</p>
+        <ul className="flex flex-wrap gap-x-4">
+          {yAxisVars.map((yVar) => (
+            <li key={yVar} className="flex items-center gap-2">
+              <span className="h-0.5 w-4" style={{ backgroundColor: lineColors[yVar] }} />
+              {yVar}
+            </li>
+          ))}
+        </ul>
+      </div>
       <ResponsiveContainer width="100%" height={400}>
         <LineChart
           data={filteredData}
-          margin={{
-            top: 0,
-            right: 0,
-            left: 0,
-            bottom: 0,
-          }}
+          margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" />
+          <CartesianGrid stroke="var(--border)" vertical={false} />
           <XAxis
             dataKey={xAxisVar}
             type="number"
@@ -148,13 +138,19 @@ export function PlotSection({
             tickFormatter={formatNumber}
             // label={{ value: xAxisOptions.find(opt => opt.value === xAxisVar)?.label, position: 'insideBottom', offset: -10 }}
             allowDataOverflow
+            {...axisStyle}
           />
           <YAxis
-            label={{ value: yAxisLabel, angle: -90, position: 'right', offset: 10 }}
+            width="auto"
             tickFormatter={yAxisFormatter}
+            {...axisStyle}
           />
-          <Tooltip formatter={yAxisFormatter} labelFormatter={formatNumber as (value: number | string) => string} />
-          <Legend content={renderLegend} verticalAlign="top" wrapperStyle={{ paddingBottom: '20px' }} />
+          <Tooltip
+            formatter={yAxisFormatter}
+            labelFormatter={formatNumber as (value: number | string) => string}
+            contentStyle={{ borderColor: "var(--input)", borderRadius: 4, fontSize: "0.875rem" }}
+            itemStyle={{ color: "var(--foreground)", padding: 0 }}
+          />
           {yAxisVars.map((yVar, index) => (
             <Line
               key={index}
@@ -169,7 +165,8 @@ export function PlotSection({
             <Brush
               dataKey={xAxisVar}
               height={30}
-              stroke="#8884d8"
+              stroke="var(--primary)"
+              fill="var(--accent)"
               tickFormatter={formatNumber}
               onChange={(e) => {
                 if (e.startIndex !== undefined && e.endIndex !== undefined) {
@@ -185,11 +182,11 @@ export function PlotSection({
         </LineChart>
       </ResponsiveContainer>
       {showControls && (
-        <div className="flex items-center justify-center space-x-4 mt-4">
-          <div>
+        <div className="mt-4 grid grid-cols-2 items-end gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 space-y-1 sm:col-span-1">
             <Label htmlFor="x-axis-var">X-Axis Variable</Label>
             <Select value={xAxisVar} onValueChange={onXAxisVarChange}>
-              <SelectTrigger className="w-[280px]">
+              <SelectTrigger id="x-axis-var" className="w-full">
                 <SelectValue placeholder="Select X-axis variable" />
               </SelectTrigger>
               <SelectContent>
@@ -199,18 +196,20 @@ export function PlotSection({
               </SelectContent>
             </Select>
           </div>
-          <div className="flex-1">
-            <Label>Min</Label>
+          <div className="space-y-1">
+            <Label htmlFor="x-axis-min">Min</Label>
             <Input
+              id="x-axis-min"
               type="number"
               value={localMin}
               onChange={(e) => setLocalMin(Number(e.target.value))}
               onBlur={() => onXAxisMinChange(localMin)}
             />
           </div>
-          <div className="flex-1">
-            <Label>Max</Label>
+          <div className="space-y-1">
+            <Label htmlFor="x-axis-max">Max</Label>
             <Input
+              id="x-axis-max"
               type="number"
               value={localMax}
               onChange={(e) => setLocalMax(Number(e.target.value))}

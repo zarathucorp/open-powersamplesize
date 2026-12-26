@@ -1,5 +1,4 @@
-import React from "react";
-
+import { CalculatorTitle } from "@/components/calculator/CalculatorTitle";
 import CommonLayout from "@/components/layout/CommonLayout";
 
 export default function CalculatorLayout({
@@ -7,5 +6,10 @@ export default function CalculatorLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <CommonLayout>{children}</CommonLayout>;
+  return (
+    <CommonLayout>
+      <CalculatorTitle />
+      {children}
+    </CommonLayout>
+  );
 }
